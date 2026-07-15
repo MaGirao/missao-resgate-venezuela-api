@@ -1,0 +1,66 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum StatusPessoa {
+  DESAPARECIDA
+  EM_BUSCA
+  LOCALIZADA
+  REENCONTRADA
+}
+
+model Pessoa {
+  id                    String        @id @default(uuid()) @db.Uuid
+  nome                  String        @db.VarChar(150)
+  idade                 Int
+  descricaoFisica       String        @db.Text
+  cidadeOrigem          String        @db.VarChar(120)
+  localDesaparecimento  String        @db.VarChar(200)
+  dataDesaparecimento   DateTime      @db.Timestamptz(3)
+  status                StatusPessoa  @default(DESAPARECIDA)
+  informacoesAdicionais String?       @db.Text
+  createdAt             DateTime      @default(now()) @db.Timestamptz(3)
+  updatedAt             DateTime      @updatedAt @db.Timestamptz(3)
+  avistamentos          Avistamento[]
+
+  @@index([nome])
+  @@index([status])
+  @@index([cidadeOrigem])
+}
+
+model Avistamento {
+  id                String   @id @default(uuid()) @db.Uuid
+  pessoaId          String   @db.Uuid
+  dataAvistamento   DateTime @db.Timestamptz(3)
+  local             String   @db.VarChar(200)
+  descricao         String   @db.Text
+  nomeInformante    String?  @db.VarChar(150)
+  contatoInformante String?  @db.VarChar(120)
+  createdAt         DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt         DateTime @updatedAt @db.Timestamptz(3)
+  pessoa            Pessoa   @relation(fields: [pessoaId], references: [id], onDelete: Cascade)
+
+  @@index([pessoaId])
+  @@index([dataAvistamento])
+}
+
+model LocalApoio {
+  id                   String   @id @default(uuid()) @db.Uuid
+  nome                 String   @db.VarChar(150)
+  tipo                 String   @db.VarChar(80)
+  endereco             String   @db.VarChar(200)
+  cidade               String   @db.VarChar(120)
+  telefone             String?  @db.VarChar(40)
+  horarioFuncionamento String?  @db.VarChar(120)
+  descricao            String?  @db.Text
+  createdAt            DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt            DateTime @updatedAt @db.Timestamptz(3)
+
+  @@index([nome])
+  @@index([tipo])
+  @@index([cidade])
+}
