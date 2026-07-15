@@ -1,0 +1,295 @@
+{
+  "info": {
+    "_postman_id": "6a4a5370-2f02-4e29-a470-7b8d7d2a1001",
+    "name": "Missão Resgate Venezuela API",
+    "description": "Coleção acadêmica com dados totalmente fictícios. Execute as pastas na ordem apresentada.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:3000", "type": "string" },
+    { "key": "pessoaId", "value": "", "type": "string" },
+    { "key": "avistamentoId", "value": "", "type": "string" },
+    { "key": "localApoioId", "value": "", "type": "string" }
+  ],
+  "item": [
+    {
+      "name": "01 - Sistema",
+      "item": [
+        {
+          "name": "Verificar saúde da API",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/health",
+            "description": "Confirma que o servidor está online."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('API online', () => pm.expect(pm.response.json().status).to.eql('online'));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "02 - Pessoas",
+      "item": [
+        {
+          "name": "Cadastrar pessoa fictícia",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Pessoa Postman Fictícia\",\n  \"idade\": 33,\n  \"descricaoFisica\": \"Descrição inteiramente simulada para teste acadêmico.\",\n  \"cidadeOrigem\": \"Cidade Postman Fictícia\",\n  \"localDesaparecimento\": \"Terminal Acadêmico Simulado\",\n  \"dataDesaparecimento\": \"2026-07-01T12:00:00.000Z\",\n  \"informacoesAdicionais\": \"Registro fictício criado pela coleção Postman.\"\n}"
+            },
+            "url": "{{baseUrl}}/api/pessoas"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 201', () => pm.response.to.have.status(201));",
+                  "const body = pm.response.json();",
+                  "pm.collectionVariables.set('pessoaId', body.id);",
+                  "pm.test('ID criado', () => pm.expect(body.id).to.be.a('string'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Listar pessoas com paginação e filtros",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/pessoas?page=1&limit=10&nome=Postman&status=DESAPARECIDA&cidade=Postman&idadeMin=18&idadeMax=60"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test('Resposta paginada', () => pm.expect(body.dados).to.be.an('array'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Consultar pessoa por ID",
+          "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/api/pessoas/{{pessoaId}}" },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('ID correto', () => pm.expect(pm.response.json().id).to.eql(pm.collectionVariables.get('pessoaId')));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Atualizar parcialmente pessoa",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"idade\": 34\n}" },
+            "url": "{{baseUrl}}/api/pessoas/{{pessoaId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Idade atualizada', () => pm.expect(pm.response.json().idade).to.eql(34));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Alterar status da pessoa",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"status\": \"EM_BUSCA\"\n}" },
+            "url": "{{baseUrl}}/api/pessoas/{{pessoaId}}/status"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Status atualizado', () => pm.expect(pm.response.json().status).to.eql('EM_BUSCA'));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "03 - Avistamentos",
+      "item": [
+        {
+          "name": "Registrar avistamento fictício",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"dataAvistamento\": \"2026-07-02T16:30:00.000Z\",\n  \"local\": \"Praça Postman Simulada\",\n  \"descricao\": \"Relato inteiramente fictício para teste acadêmico.\",\n  \"nomeInformante\": \"Informante Postman Fictício\",\n  \"contatoInformante\": \"+00 000 000 0000\"\n}"
+            },
+            "url": "{{baseUrl}}/api/pessoas/{{pessoaId}}/avistamentos"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 201', () => pm.response.to.have.status(201));",
+                  "const body = pm.response.json();",
+                  "pm.collectionVariables.set('avistamentoId', body.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Consultar histórico de avistamentos",
+          "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/api/pessoas/{{pessoaId}}/avistamentos" },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Histórico em lista', () => pm.expect(pm.response.json()).to.be.an('array'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Consultar avistamento por ID",
+          "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/api/avistamentos/{{avistamentoId}}" },
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('Status 200', () => pm.response.to.have.status(200));"] } }]
+        },
+        {
+          "name": "Atualizar avistamento",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"local\": \"Abrigo Postman Simulado\"\n}" },
+            "url": "{{baseUrl}}/api/avistamentos/{{avistamentoId}}"
+          },
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('Status 200', () => pm.response.to.have.status(200));"] } }]
+        }
+      ]
+    },
+    {
+      "name": "04 - Locais de apoio",
+      "item": [
+        {
+          "name": "Cadastrar local fictício",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Abrigo Postman Fictício\",\n  \"tipo\": \"Abrigo acadêmico simulado\",\n  \"endereco\": \"Avenida Postman, 100 - endereço fictício\",\n  \"cidade\": \"Cidade Postman Fictícia\",\n  \"telefone\": \"+00 111 000 0000\",\n  \"horarioFuncionamento\": \"Atendimento 24 horas\",\n  \"descricao\": \"Local totalmente fictício.\"\n}"
+            },
+            "url": "{{baseUrl}}/api/locais-apoio"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 201', () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set('localApoioId', pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Listar locais com filtros",
+          "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/api/locais-apoio?nome=Postman&tipo=abrigo&cidade=Postman" },
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('Status 200', () => pm.response.to.have.status(200));", "pm.test('Resposta em lista', () => pm.expect(pm.response.json()).to.be.an('array'));"] } }]
+        },
+        {
+          "name": "Consultar local por ID",
+          "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/api/locais-apoio/{{localApoioId}}" },
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('Status 200', () => pm.response.to.have.status(200));"] } }]
+        },
+        {
+          "name": "Atualizar local",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"horarioFuncionamento\": \"08h às 22h\"\n}" },
+            "url": "{{baseUrl}}/api/locais-apoio/{{localApoioId}}"
+          },
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('Status 200', () => pm.response.to.have.status(200));"] } }]
+        }
+      ]
+    },
+    {
+      "name": "05 - Estatísticas",
+      "item": [
+        {
+          "name": "Consultar estatísticas gerais",
+          "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/api/estatisticas" },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test('Totais presentes', () => { pm.expect(body.pessoas.total).to.be.a('number'); pm.expect(body.avistamentos.total).to.be.a('number'); pm.expect(body.locais_apoio.total).to.be.a('number'); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "06 - Limpeza dos testes",
+      "description": "Remove somente os três registros fictícios criados por esta coleção.",
+      "item": [
+        {
+          "name": "Excluir avistamento de teste",
+          "request": { "method": "DELETE", "header": [], "url": "{{baseUrl}}/api/avistamentos/{{avistamentoId}}" },
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('Status 204', () => pm.response.to.have.status(204));", "pm.collectionVariables.unset('avistamentoId');"] } }]
+        },
+        {
+          "name": "Excluir local de teste",
+          "request": { "method": "DELETE", "header": [], "url": "{{baseUrl}}/api/locais-apoio/{{localApoioId}}" },
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('Status 204', () => pm.response.to.have.status(204));", "pm.collectionVariables.unset('localApoioId');"] } }]
+        },
+        {
+          "name": "Excluir pessoa de teste",
+          "request": { "method": "DELETE", "header": [], "url": "{{baseUrl}}/api/pessoas/{{pessoaId}}" },
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('Status 204', () => pm.response.to.have.status(204));", "pm.collectionVariables.unset('pessoaId');"] } }]
+        }
+      ]
+    }
+  ]
+}
